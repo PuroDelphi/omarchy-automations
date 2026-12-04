@@ -2,6 +2,10 @@
 
 [English](../en/release-notes.md) · [Documentación](README.md)
 
+Preview 10 usa `Commons.Color.accent` en las dos referencias del widget para evitar
+la colisión de tipos de Qt 6.12 detectada por el verificador del Marketplace.
+Conserva la autenticación sin conexión de Preview 9 y el aislamiento de Preview 8.
+
 Preview 9 corrige la autenticación sin conexión: `--archive` exige el SHA256 fijado
 en el repositorio de confianza para instalar, actualizar y probar en staging,
 antes de extraer o ejecutar. Checksums manipulados no autorizan otro archivo.
