@@ -2130,3 +2130,13 @@ belongs to its maintainers. Stable-release deferrals remain unchanged.
 Publish Preview 9 with a fresh tag and archive pin after CI, verify the public
 HTTPS and offline paths in staging, and request re-review of the exact new HEAD
 in Marketplace #12619. Final Marketplace approval belongs to its maintainers.
+
+## 2026-12-03 — Preview 10: widget color qualification
+
+Preview 9 was merged, released and submitted at c062ae6c1de6615efcc11b0aa907ad9719f16417.
+Its exact-commit CI and public HTTPS/offline install-update-remove checks passed.
+Marketplace compatibility passed, with a new informational Qt 6.12 color warning.
+The two remaining bare Color.accent references are now qualified in Widget.qml,
+matching the rest of the plugin. Validate native widget behavior and the current
+Marketplace checker, then publish Preview 10 with a fresh pin/tag and update the
+same request. The offline pin and editor containment remain unchanged.

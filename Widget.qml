@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Ui as Native
 import qs.Commons
+import qs.Commons as Commons
 import "qml"
 
 Native.BarIconButton {
@@ -37,8 +38,8 @@ Native.BarIconButton {
         anchors.fill: parent
         z: -1
         visible: root.activeFocus || root.opened
-        color: Style.focusFillFor(root.foreground, Color.accent)
-        borderSpec: Border.controlSpec("focus", root.foreground, Color.accent)
+        color: Style.focusFillFor(root.foreground, Commons.Color.accent)
+        borderSpec: Border.controlSpec("focus", root.foreground, Commons.Color.accent)
         radius: Style.cornerRadius
     }
     // The shell owns the separate panel; keep its open/close facade.

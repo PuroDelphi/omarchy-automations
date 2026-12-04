@@ -2,6 +2,10 @@
 
 [Español](../es/release-notes.md) · [Documentation](README.md)
 
+Preview 10 qualifies the widget's two accent references as `Commons.Color.accent`
+to avoid the Qt 6.12 type collision flagged by the Marketplace's updated checker.
+It retains Preview 9's offline authentication fix and Preview 8's editor isolation.
+
 Preview 9 fixes offline release authentication: `--archive` now requires the
 trusted checkout's pinned archive SHA256 for installs, updates and staging, before
 extraction or execution. Matching attacker-supplied checksums cannot authorize

@@ -2014,3 +2014,30 @@ release checkout pin in disposable homes, without activating host services.
 The trust anchor remains the reviewed checkout. A compromised checkout is outside
 this guarantee. Runtime/protocol versions and previous clipboard containment are
 unchanged; physical session and real Google OAuth acceptance remain deferred.
+
+## 2026-12-03 — Preview 10: Qt 6.12 widget compatibility
+
+After Preview 9 passed Marketplace update validation, the current checker reported
+`qt612-unqualified-color` in the widget. Its focus fill and border still referenced
+bare `Color.accent`; Qt 6.12 introduces a conflicting type. The widget now imports
+`qs.Commons as Commons` and qualifies both references, matching the editor/panel.
+
+- The Marketplace's actual `site/assets/js/compat-check.js` checker (blob
+  `5872023b11bfd2d791811b447dd9ba4a4a5f124c`) reproduces the issue against Preview 9
+  and reports zero errors across all 25 tracked QML files after the fix.
+- Its informational vertical-bar heuristic cannot infer inherited behavior;
+  `Native.BarIconButton` already implements it. `scripts/test-widget.py` verifies
+  horizontal and vertical instances, the 26-pixel vertical bar contract, real
+  engine states, open/close/reload, and English/Spanish status. All passed.
+- `scripts/test-widget-input.py`: actual mouse, Space, Return and Enter passed.
+- `scripts/test-shell-clipboard.py`: 20 implicit reads in the writable Qt control,
+  zero in the actual manifest launcher and widget; no QML errors.
+- Manifest validation and documentation checks passed. Native tests used offscreen
+  Qt and temporary profiles/runtime directories; restricted-sandbox socket/display
+  attempts were retried with the required local runtime access, without changing
+  desktop configuration or activating host services.
+
+The runtime binaries, offline authentication boundary and compatibility contracts
+are unchanged. Publish the source/QML/docs as a new archive with a new checkout
+pin and tag after exact-commit CI, and repeat public HTTPS/offline staging checks.
+Preview 9 remains intact; Preview 10 becomes the Marketplace review candidate.
