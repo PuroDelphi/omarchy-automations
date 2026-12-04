@@ -7,6 +7,7 @@ import os
 from pathlib import Path, PurePosixPath
 import platform
 import re
+import stat
 import subprocess
 import sys
 import tarfile
@@ -16,9 +17,9 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = 'PuroDelphi/omarchy-automations'
-TAG = 'v0.1.0-preview.8'
+TAG = 'v0.1.0-preview.9'
 ARCHIVE = 'omarchy-automations-0.1.0-dev-linux-amd64.tar.gz'
-PINNED_ARCHIVE_SHA256 = '48a865a3e25a3393848f87a6956794eebdc44b99dd0ea146560cf7e2e9ea367a'
+PINNED_ARCHIVE_SHA256 = 'bed8aa795ceba44b8bdb384c4d322ccac8d01fe80e744553c62c7a74e1860012'
 MAX_ARCHIVE = 80 * 1024 * 1024
 MAX_EXPANDED = 256 * 1024 * 1024
 
@@ -42,9 +43,34 @@ def download(name, destination, limit):
 
 
 def verify_pinned_archive(archive, expected=PINNED_ARCHIVE_SHA256):
-    actual = hashlib.sha256(archive.read_bytes()).hexdigest()
-    if actual != expected:
-        raise ValueError('Downloaded runtime does not match the SHA256 pinned in this checkout')
+    digest = hashlib.sha256()
+    size = 0
+    with archive.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            size += len(block)
+            if size > MAX_ARCHIVE:
+                raise ValueError('Archive exceeds size limit')
+            digest.update(block)
+    if digest.hexdigest() != expected:
+        raise ValueError('Runtime archive does not match the SHA256 pinned in this checkout; use the release selected by this checkout')
+
+
+def snapshot_input(source, destination, limit):
+    """Verify/extract private bytes, never reopen a mutable offline source."""
+    fd = os.open(source, os.O_RDONLY | os.O_NONBLOCK)
+    with os.fdopen(fd, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError('Offline package inputs must be regular files')
+        if info.st_size > limit:
+            raise ValueError('Offline package input exceeds size limit')
+        size = 0
+        with destination.open('xb') as output:
+            while block := stream.read(min(1024 * 1024, limit - size + 1)):
+                size += len(block)
+                if size > limit:
+                    raise ValueError('Offline package input exceeds size limit')
+                output.write(block)
 
 
 def extract_verified(archive, checksum, destination):
@@ -92,7 +118,7 @@ def extract_verified(archive, checksum, destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--archive', type=Path, help='Use a downloaded archive and its adjacent .sha256 file')
+    parser.add_argument('--archive', type=Path, help='Use the checkout-pinned release archive and its adjacent .sha256 file')
     parser.add_argument('--staging-root', type=Path, help='Preview installation in a temporary HOME; no services')
     parser.add_argument('--uninstall', action='store_true', help='Remove installed runtime; keep data and any Omarchy git checkout')
     parser.add_argument('--update', action='store_true', help='Stop the installed engine before installing the verified package')
@@ -110,16 +136,20 @@ def main():
         parser.error('The published runtime supports Linux amd64. Build from source for other systems.')
     with tempfile.TemporaryDirectory(prefix='omarchy-automations-setup-') as directory:
         temporary = Path(directory)
+        archive = temporary / ARCHIVE
+        checksum = temporary / (ARCHIVE + '.sha256')
         if args.archive:
-            archive = args.archive.resolve()
-            checksum = archive.with_name(archive.name + '.sha256')
+            source = args.archive.resolve()
+            snapshot_input(source, archive, MAX_ARCHIVE)
+            snapshot_input(source.with_name(source.name + '.sha256'), checksum, 4096)
         else:
-            archive = temporary / ARCHIVE
-            checksum = temporary / (ARCHIVE + '.sha256')
             print(f'Downloading Omarchy Automations {TAG} from {REPOSITORY}…', flush=True)
             download(ARCHIVE, archive, MAX_ARCHIVE)
             download(ARCHIVE + '.sha256', checksum, 4096)
-            verify_pinned_archive(archive)
+        # Both acquisition paths require the checkout's trust anchor. A checksum
+        # shipped with an attacker-modified archive cannot authenticate it.
+        # Staging performs the same check: it also executes packaged binaries.
+        verify_pinned_archive(archive)
         package = extract_verified(archive, checksum, temporary / 'extracted')
         # Use this reviewed installer, not executable Python from a downloaded archive.
         import install

@@ -30,6 +30,21 @@ Familias representativas: `ingress_test.go`, `providers_test.go`, `egress_test.g
 `internal/local` e `internal/broker`. El [registro de validación](../validation.md)
 recoge comandos, resultados y alcance de las integraciones.
 
+## Autenticidad de paquetes sin conexión
+
+Preview 9 corrige la [revisión del Marketplace #12619](https://github.com/omacom/omarchy-plugin-marketplace/issues/12619#issuecomment-7331286409):
+`--archive` exige ahora el mismo SHA256 fijado en el repositorio que las descargas
+HTTPS. Se aplica a instalación, actualización y staging antes de extraer, ejecutar
+binarios, cambiar destinos o controlar servicios. Que los checksums adjuntos y por
+archivo coincidan no autoriza otros bytes. Las entradas locales se copian como
+archivos regulares con tamaño limitado a un directorio temporal privado; se
+verifican y extraen esas mismas copias.
+
+La fuente de confianza es el instalador del repositorio revisado. No autentica
+un repositorio malicioso que un atacante pueda modificar. Los desarrolladores
+prueban paquetes no publicados con una copia temporal cuyo hash fijan por separado;
+producción no ofrece un argumento ni variable para omitir la comprobación.
+
 ## Editor y portapapeles
 
 Qt 6.12 `TextInput` lee el contenido del portapapeles al recibir `dataChanged`

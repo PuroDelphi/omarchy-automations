@@ -2,6 +2,13 @@
 
 [English](../en/release-notes.md) · [Documentación](README.md)
 
+Preview 9 corrige la autenticación sin conexión: `--archive` exige el SHA256 fijado
+en el repositorio de confianza para instalar, actualizar y probar en staging,
+antes de extraer o ejecutar. Checksums manipulados no autorizan otro archivo.
+Las copias temporales privadas y acotadas impiden sustituir el original entre la
+verificación y extracción. Usa el repositorio que corresponde a la release;
+las anteriores conservan sus hashes. Se mantiene la contención del portapapeles.
+
 Preview 8 contiene el problema de disponibilidad del portapapeles señalado en
 Marketplace #12619 separando el editor completo de la shell compartida. El lanzador
 inicia un único servicio de usuario y verifica sus límites efectivos antes de

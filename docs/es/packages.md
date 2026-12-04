@@ -33,22 +33,25 @@ ejemplos, esquemas y documentación. Excluye perfiles, metadatos Git, cachés y
 credenciales; rechaza enlaces simbólicos. `scripts/setup.py` permanece en la copia
 Git, donde fija el hash del archivo, y no se incluye dentro de ese archivo.
 
-## Instalar un paquete extraído
+## Instalar un paquete descargado
 
-Desde el directorio descargado, sustituye `<version>` por la versión real:
+Desde el repositorio de confianza que corresponde a la release, usa el instalador
+sin conexión:
 
 ```bash
-sha256sum -c omarchy-automations-<version>-linux-amd64.tar.gz.sha256
-tar -xzf omarchy-automations-<version>-linux-amd64.tar.gz
-cd omarchy-automations-<version>
-python3 scripts/install.py --activate
+python3 scripts/setup.py --archive /absolute/path/omarchy-automations-0.1.0-dev-linux-amd64.tar.gz
 ```
 
-Los hashes detectan corrupción; la autenticidad depende de obtenerlos de un
-publicador confiable. Es un paquete de ejecución, no un checkout para `make build`.
-El broker tiene instalación separada y no se activa al extraer o instalar el
-paquete de usuario. Con panel Omarchy gestionado por Git usa `setup.py` desde su
-checkout, sin instalar una segunda UI gestionada encima.
+Conserva el `.tar.gz.sha256` adyacente. Setup comprueba el hash fijado en el
+repositorio antes de extraer o ejecutar binarios; el checksum que acompaña al
+paquete no autentica un reemplazo. Usa `--update` para actualizar o
+`--staging-root` para un HOME desechable; ambos exigen el mismo hash. Consulta
+[instalación sin conexión](installation.md#instalación-sin-conexión-y-vista-previa).
+
+No ejecutes `scripts/install.py` extraído de una descarga sin autenticar. Para
+cambios no publicados usa el instalador del código fuente revisado, como explica
+[desarrollo](development.md). El broker conserva su instalación opcional separada
+y no se activa mediante el setup de usuario.
 
 ## Qué se comprueba
 

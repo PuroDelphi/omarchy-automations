@@ -32,23 +32,16 @@ Incluye binarios, UI, instaladores, plantillas, ejemplos, esquemas y documentaci
 mediante una lista de rutas de entrada. No copia perfiles, repositorio Git,
 cachés ni credenciales. Los enlaces simbólicos en entradas se rechazan.
 
-## Instalación del paquete extraído
+## Instalación del paquete descargado
 
-Desde el directorio que contiene el archivo descargado:
-
-```bash
-sha256sum -c omarchy-automations-<versión>-linux-amd64.tar.gz.sha256
-tar -xzf omarchy-automations-<versión>-linux-amd64.tar.gz
-cd omarchy-automations-<versión>
-python3 scripts/install.py
-```
-
-Sustituye `<versión>` por el nombre real del archivo. El archivo de checksums
-permite detectar corrupción; su autenticidad depende de obtenerlo de una fuente
-confiable. El paquete es de ejecución, no un checkout para ejecutar `make build`.
-Sigue [instalación](installation.md) para activación, actualización y recuperación.
-El broker requiere su procedimiento opcional separado; no se habilita al extraer
-ni instalar el paquete de usuario.
+Usa `scripts/setup.py --archive` desde el repositorio de confianza de la misma
+release, junto al `.tar.gz.sha256` adyacente. El setup exige el SHA256 fijado en
+ese repositorio antes de extraer o ejecutar contenido, también con `--update` y
+`--staging-root`. El checksum adjunto solo no autentica el paquete. No ejecutes un
+instalador extraído de una descarga sin autenticar. Sigue las instrucciones
+actuales: [English](en/installation.md#offline-installation-and-preview) ·
+[Español](es/installation.md#instalación-sin-conexión-y-vista-previa).
+El broker conserva su instalación opcional separada.
 
 La prueba `scripts/test-release-package.py` genera dos archivos iguales byte a
 byte, valida los hashes y ejecuta instalación, segunda instalación y eliminación

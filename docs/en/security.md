@@ -30,6 +30,21 @@ Representative test families are `ingress_test.go`, `providers_test.go`,
 `isolation_host_test.go`, `internal/local` and `internal/broker`. The
 [validation log](../validation.md) records commands, outcomes and integration scope.
 
+## Offline package authenticity
+
+Preview 9 addresses [Marketplace review #12619](https://github.com/omacom/omarchy-plugin-marketplace/issues/12619#issuecomment-7331286409):
+the offline `--archive` path now enforces the same checkout-pinned archive SHA256
+as HTTPS downloads. This applies to installs, updates and staging. Verification
+precedes extraction, packaged binary execution, destination changes and service
+control. Matching adjacent and per-file checksums do not authorize different bytes.
+Local inputs are bounded regular-file snapshots in a private temporary directory;
+verification and extraction operate on those copies.
+
+The trust anchor is the reviewed checkout's installer. This does not authenticate
+a malicious checkout that an attacker can modify. Developers test unpublished
+archives with a separately pinned disposable checkout; production has no flag or
+environment variable to bypass the release pin.
+
 ## Editor and clipboard
 
 Qt 6.12 `TextInput` reads clipboard text on `dataChanged` to update `canPaste`,

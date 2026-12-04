@@ -2,6 +2,13 @@
 
 [Español](../es/release-notes.md) · [Documentation](README.md)
 
+Preview 9 fixes offline release authentication: `--archive` now requires the
+trusted checkout's pinned archive SHA256 for installs, updates and staging, before
+extraction or execution. Matching attacker-supplied checksums cannot authorize
+another archive. Bounded private snapshots prevent replacing the source between
+verification and extraction. Published releases keep their existing pins; use a
+checkout matching the release. The earlier clipboard containment is retained.
+
 Preview 8 contains the clipboard availability issue reported in Marketplace
 #12619 by separating the full editor from the shared shell. The launcher starts
 one bounded user unit and verifies its effective limits before Qt controls load.

@@ -2113,3 +2113,20 @@ This remains a development preview; deferred stable-release gates are unchanged.
 Publish a fresh Preview 8 tag and archive, validate HTTPS staging installation and
 update Marketplace #12619 to the exact current HEAD. Final Marketplace approval
 belongs to its maintainers. Stable-release deferrals remain unchanged.
+
+
+## 2026-12-03 — Preview 9: offline release pin
+
+- [x] Address Marketplace #12619's offline archive authentication finding; the
+  earlier clipboard containment is acknowledged as resolved by the reviewer.
+- [x] Enforce the checkout pin before extraction/execution on every setup path,
+  including production/offline update and staging; no verification bypass.
+- [x] Snapshot bounded regular inputs privately to prevent source replacement
+  between pin verification and extraction.
+- [x] Add a self-consistent forgery regression and preserve valid offline setup
+  through independently pinned disposable test checkouts.
+- [x] Align EN/ES installation, packaging, security and release documentation.
+
+Publish Preview 9 with a fresh tag and archive pin after CI, verify the public
+HTTPS and offline paths in staging, and request re-review of the exact new HEAD
+in Marketplace #12619. Final Marketplace approval belongs to its maintainers.
