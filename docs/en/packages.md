@@ -32,22 +32,24 @@ examples, schemas and documentation. Profiles, Git metadata, caches and credenti
 are excluded; symlink inputs are rejected. `scripts/setup.py` stays in the Git
 checkout, where it pins the archive digest, and is not bundled into that archive.
 
-## Install an extracted package
+## Install a downloaded package
 
-From the download directory, substitute the actual version for `<version>`:
+From the trusted checkout matching the release, use the offline setup path:
 
 ```bash
-sha256sum -c omarchy-automations-<version>-linux-amd64.tar.gz.sha256
-tar -xzf omarchy-automations-<version>-linux-amd64.tar.gz
-cd omarchy-automations-<version>
-python3 scripts/install.py --activate
+python3 scripts/setup.py --archive /absolute/path/omarchy-automations-0.1.0-dev-linux-amd64.tar.gz
 ```
 
-Checksums detect corruption; authenticity depends on obtaining them from a trusted
-publisher. This is a runtime archive, not a source checkout for `make build`.
-The broker has a separate optional installation procedure and is not enabled by
-extracting or installing the user package. For a Git-managed Omarchy panel use
-`setup.py` from that checkout instead of installing a second managed UI over it.
+Keep the adjacent `.tar.gz.sha256` file. Setup checks the checkout-pinned digest
+before extracting or executing any packaged binary; the checksum shipped beside
+the archive cannot authenticate a replacement. Use `--update` for an existing
+installation or `--staging-root` for a disposable HOME; both enforce the same pin.
+See [offline installation](installation.md#offline-installation-and-preview).
+
+Do not execute `scripts/install.py` extracted from an unauthenticated download.
+For unpublished source builds, use the installer in your reviewed source checkout
+as described in [development](development.md). The broker remains a separate
+optional installation and is not activated by user setup.
 
 ## What is verified
 

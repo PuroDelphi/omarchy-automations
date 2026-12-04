@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import time
 from native_ui import attach_native_ui
+from pinned_setup_fixture import pin_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix='automations-git-panel-') as directory:
@@ -20,6 +21,7 @@ with tempfile.TemporaryDirectory(prefix='automations-git-panel-') as directory:
     shutil.copytree(ROOT / 'qml', plugin / 'qml')
     shutil.copytree(ROOT / 'scripts', plugin / 'scripts', ignore=shutil.ignore_patterns('__pycache__'))
     archive = Path(subprocess.check_output(['python3', str(ROOT / 'scripts/package-release.py'), '--output', str(home / 'artifacts')], text=True).strip())
+    pin_fixture(plugin / 'scripts/setup.py', archive)
     subprocess.run(['python3', str(plugin / 'scripts/setup.py'), '--archive', str(archive), '--staging-root', str(home)], check=True)
     env = dict(os.environ, HOME=str(home), QUATRRO_PROFILE=str(home / 'profile'),
                PATH=str(home / '.local/bin') + os.pathsep + os.environ['PATH'],

@@ -8,9 +8,9 @@ without changing the package while the pin is written.
 ```bash
 make build
 python3 scripts/package-release.py
-python3 scripts/sync-release-pin.py --write --tag v0.1.0-preview.8
+python3 scripts/sync-release-pin.py --write --tag v0.1.0-preview.9
 python3 scripts/package-release.py
-python3 scripts/sync-release-pin.py --check --tag v0.1.0-preview.8
+python3 scripts/sync-release-pin.py --check --tag v0.1.0-preview.9
 python3 scripts/test-release-package.py
 python3 scripts/test-setup.py
 ```
@@ -33,3 +33,14 @@ herramienta calcula el SHA256, comprueba el archivo `.sha256`, rechaza un paquet
 que incluya `setup.py` y actualiza la etiqueta y el hash de forma atómica.
 Después de pasar CI, crea la etiqueta en el commit exacto, sube ambos archivos
 y verifica la descarga en un directorio temporal antes de solicitar revisión.
+
+
+Offline setup enforces the release pin even in staging. Tests of unpublished
+builds create a disposable checkout and set that fixture's pin; they never change
+the reviewed checkout pin or add a production bypass. `test-setup.py` covers that
+fixture's real installation lifecycle; `tests/test_setup.py` rejects self-consistent
+forged packages through the production entry point before extraction/service calls.
+
+El setup sin conexión exige el hash fijado también en staging. Las pruebas de
+compilaciones no publicadas crean un repositorio temporal y fijan su hash de prueba;
+no cambian el hash del repositorio revisado ni permiten omitirlo en producción.

@@ -44,6 +44,10 @@ This contains Qt's automatic clipboard reads outside the desktop shell. A hostil
 clipboard can still interrupt the editor and lose unsaved changes; it cannot use
 these plugin fields to block the shared shell. See [security boundaries](docs/en/security.md#editor-and-clipboard).
 
+Preview 9 also requires the checkout-pinned archive SHA256 for offline `--archive`
+installs and updates, including staging. Copy the release matching your trusted
+checkout; an adjacent checksum cannot authorize a different archive.
+
 ## Install — no Go compiler needed
 
 **Linux amd64 · Omarchy Quattro · Python 3.** The prebuilt preview includes the
@@ -56,7 +60,7 @@ python3 ~/.config/omarchy/plugins/quatrro.automations/scripts/setup.py
 ```
 
 The first command clones the plugin without enabling it. The second downloads
-**Preview 8**, verifies the archive against the SHA256 pinned in this checkout
+**Preview 9**, verifies the archive against the SHA256 pinned in this checkout
 and checks each packaged file, then installs the engine and
 CLI, then enables the service and widget. Click the connections icon in the bar.
 The download comes from this repository's [GitHub Releases](https://github.com/PuroDelphi/omarchy-automations/releases).

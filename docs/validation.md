@@ -1969,3 +1969,48 @@ cgroup exhaustion; they do not attack the live Wayland clipboard. Qt itself stil
 reads offers inside the editor, which may stall or lose unsaved input. Shared-shell
 controls from other plugins/Omarchy are outside this mitigation. Physical
 suspend/logout and real Google OAuth acceptance remain deferred.
+
+
+## 2026-12-03 — Preview 9: offline archive authentication
+
+Marketplace #12619 confirmed the shared-shell clipboard fix and reported that
+Preview 8's production `setup.py --archive` skipped the checkout pin. A package
+with matching attacker-controlled checksums could reach binary version execution
+and installation. No exploitation is asserted by this report.
+
+The common setup path now verifies the trusted checkout's pinned archive SHA256
+for online/offline installs, updates and staging before extraction, binary
+execution, destination writes or service calls. Local archive/checksum inputs are
+bounded regular-file copies in a mode-0700 temporary directory. The verified
+copies are extracted; replacing the original after verification does not change
+the bytes installed. No production bypass flag or environment variable was added.
+EN/ES installation and packaging guides, including the older release guide, now
+route downloaded packages through the trusted checkout instead of an extracted
+installer. Unpublished build tests use independently pinned temporary checkouts.
+
+Validation:
+
+- The new forged-package regression run against Preview 8 safely reproduced all
+  four missing checks (install/update, production/staging); extraction was mocked
+  and no binaries or services were executed.
+- `python3 -m unittest discover -s tests -v`: 30 tests passed, including seven
+  setup regressions: self-consistent forged metadata/checksum rejected before
+  extraction/service calls, online/offline parity, source substitution after
+  verification, private snapshot permissions, archive/checksum size bounds,
+  nonblocking FIFO rejection, and additional sidecar verification after the pin.
+- Go 1.26.8 `make build test check`: build, race tests, vet and manifest passed.
+  All three binaries match the independently reproduced Preview 7/8 hashes above.
+- Deterministic packaging, extracted install/update/uninstall, managed and Git
+  offline setup lifecycle, release-pin helper and all 38 templates passed.
+- `python3 scripts/test-git-panel.py`: real native Git-owned UI connected to the
+  installed runtime in a disposable HOME, switched EN/ES and uninstalled while
+  preserving the repository. No host services were activated.
+- Exact-commit CI must pass before publication.
+- Documentation checks: 42 paired chapters and 543 local links; whitespace clean.
+
+Release verification also downloads the published artifact through HTTPS and
+checks valid offline installation plus forged-checksum rejection with the actual
+release checkout pin in disposable homes, without activating host services.
+The trust anchor remains the reviewed checkout. A compromised checkout is outside
+this guarantee. Runtime/protocol versions and previous clipboard containment are
+unchanged; physical session and real Google OAuth acceptance remain deferred.

@@ -67,9 +67,21 @@ y backups se conservan. Hooks separados y broker administrativo tienen
 
 ## Instalación sin conexión y vista previa
 
-Descarga `.tar.gz` y el `.tar.gz.sha256` adyacente de la misma versión en un equipo
-con conexión. Conserva sus nombres y copia ambos al destino. Desde el checkout,
-usa una ruta absoluta:
+Usa una copia de confianza del repositorio de la versión que quieres instalar.
+En un equipo con conexión descarga el `.tar.gz` y su `.tar.gz.sha256` de esa misma
+versión. Conserva sus nombres, copia ambos al destino y ejecuta el instalador
+desde el repositorio de confianza con una ruta absoluta:
+
+La instalación en línea y sin conexión exige el SHA256 fijado en ese repositorio
+antes de extraer o ejecutar contenido. El checksum adjunto y el manifiesto por
+archivo son comprobaciones de integridad adicionales, no fuentes de confianza.
+Se rechaza un paquete modificado aunque sus checksums coincidan. Staging y
+`--update` exigen el mismo hash. Ante una diferencia, obtén el repositorio y la
+release de confianza correspondientes; no cambies el hash fijado para aceptar
+un archivo desconocido. Las entradas locales se copian con límites de tamaño a
+un directorio temporal privado y se extraen esas copias verificadas; sustituir
+los originales después de comprobarlos no cambia los bytes instalados. Solo se
+aceptan archivos regulares.
 
 ```bash
 python3 scripts/setup.py --archive /absolute/path/omarchy-automations-0.1.0-dev-linux-amd64.tar.gz

@@ -65,9 +65,20 @@ have [separate removal steps](system-integration.md).
 
 ## Offline installation and preview
 
-Download the `.tar.gz` and adjacent `.tar.gz.sha256` from the same release on a
-connected machine. Keep both filenames unchanged and copy both to the target.
-From your checkout, use an absolute archive path:
+Use a trusted checkout of the release you intend to install. On a connected
+machine, download that same release's `.tar.gz` and adjacent `.tar.gz.sha256`.
+Keep both filenames unchanged and copy both to the target. Run the installer from
+the trusted checkout, using an absolute archive path:
+
+Both online and offline setup require the archive SHA256 pinned in that checkout
+before extraction or execution. The adjacent checksum and per-file manifest are
+additional integrity checks, not trust anchors. A modified package is rejected
+even if its checksums match. Staging and `--update` enforce the same pin. If the
+release does not match, obtain the matching trusted checkout and release; do not
+replace the pinned digest to accept an unknown archive. Offline inputs are copied
+with size limits into a private temporary directory and the verified copies are
+extracted, so changing the original files after verification cannot substitute
+other bytes. Filesystem objects other than regular files are rejected.
 
 ```bash
 python3 scripts/setup.py --archive /absolute/path/omarchy-automations-0.1.0-dev-linux-amd64.tar.gz

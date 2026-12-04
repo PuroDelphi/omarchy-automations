@@ -11,6 +11,7 @@ import tarfile
 import tempfile
 import setup
 import install
+from pinned_setup_fixture import pin_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix='omarchy-setup-test-') as directory:
@@ -28,11 +29,19 @@ with tempfile.TemporaryDirectory(prefix='omarchy-setup-test-') as directory:
     def run(script, home, *args):
         subprocess.run([sys.executable, str(script), '--staging-root', str(home), *args], check=True,
                        stdout=subprocess.DEVNULL)
+    # Unpublished builds need their own trusted fixture checkout. Production
+    # setup always enforces its release pin, even with --staging-root.
+    checkout = base / 'checkout'
+    for relative in [*install.plugin_sources(), Path('scripts/setup.py'), Path('scripts/install.py')]:
+        target = checkout / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / relative, target)
+    pin_fixture(checkout / 'scripts/setup.py', archive)
     # Complete managed lifecycle using only the prebuilt archive.
     home = base / 'managed'
-    run(ROOT / 'scripts/setup.py', home, '--archive', str(archive))
-    run(ROOT / 'scripts/setup.py', home, '--archive', str(archive), '--update')
-    run(ROOT / 'scripts/setup.py', home, '--uninstall')
+    run(checkout / 'scripts/setup.py', home, '--archive', str(archive))
+    run(checkout / 'scripts/setup.py', home, '--archive', str(archive), '--update')
+    run(checkout / 'scripts/setup.py', home, '--uninstall')
     assert not (home / '.local/bin/quatrrod').exists()
     # Omarchy clone and runtime have separate ownership.
     home = base / 'git'
@@ -45,6 +54,7 @@ with tempfile.TemporaryDirectory(prefix='omarchy-setup-test-') as directory:
         shutil.copy2(ROOT / relative, target)
     for name in ('setup.py', 'install.py'):
         shutil.copy2(ROOT / 'scripts' / name, plugin / 'scripts' / name)
+    pin_fixture(plugin / 'scripts/setup.py', archive)
     before = {p: p.read_bytes() for p in plugin.rglob('*') if p.is_file()}
     run(plugin / 'scripts/setup.py', home, '--archive', str(archive))
     receipt = json.loads((home / '.local/state/quatrro-install/receipt.json').read_text())
