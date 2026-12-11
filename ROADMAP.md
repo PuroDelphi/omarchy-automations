@@ -2155,3 +2155,14 @@ and deferred stable-release checks remain unchanged.
 Next: pass PR and exact-main CI, push a fresh Preview 11 tag, verify the official
 Release run and downloaded artifact attestation against the full source SHA,
 exercise staging, and resubmit Marketplace #12619 with the build evidence.
+
+## 2026-12-11 — Preview 12: cancellation completion ordering
+
+Preview 11's main CI passed the complete archive/pin comparison, but its tag build
+caught an immediate OAuth cancellation race and correctly skipped publication.
+The existing cancellation regression observed done before the TCP listener closed:
+http.Server.Shutdown cannot close a listener that Serve has not yet registered.
+Close the owned listener explicitly before reporting done, and strengthen the
+regression with a controlled delayed Serve call to exercise that order.
+Publish a fresh Preview 12 tag after the full CI/pin/provenance procedure; leave
+the unsuccessful Preview 11 tag unchanged, without a release or uploaded assets.

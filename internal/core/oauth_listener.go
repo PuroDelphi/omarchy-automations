@@ -28,6 +28,10 @@ type googleConsentListener struct {
 // No provider calls or persistence occur here. The owner must exchange the code
 // and save credentials only after successfully receiving a result.
 func listenGoogleConsent(parent context.Context, clientID, clientSecret string, scopes []string) (*googleConsentListener, error) {
+	return startGoogleConsent(parent, clientID, clientSecret, scopes, (*http.Server).Serve)
+}
+
+func startGoogleConsent(parent context.Context, clientID, clientSecret string, scopes []string, serve func(*http.Server, net.Listener) error) (*googleConsentListener, error) {
 	if parent.Err() != nil {
 		return nil, errOAuthCancelled
 	}
@@ -69,7 +73,7 @@ func listenGoogleConsent(parent context.Context, clientID, clientSecret string, 
 	})
 	failed := make(chan struct{}, 1)
 	go func() {
-		if err := server.Serve(listener); err != nil && err != http.ErrServerClosed {
+		if err := serve(server, listener); err != nil && err != http.ErrServerClosed {
 			failed <- struct{}{}
 		}
 	}()
@@ -90,6 +94,9 @@ func listenGoogleConsent(parent context.Context, clientID, clientSecret string, 
 		if server.Shutdown(closeCtx) != nil {
 			server.Close()
 		}
+		// Shutdown cannot close a listener that Serve has not registered yet.
+		// Completion must guarantee the loopback port is closed in that order too.
+		listener.Close()
 		closeCancel()
 		done <- result
 		close(done)

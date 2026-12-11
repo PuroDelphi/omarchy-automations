@@ -55,7 +55,7 @@ y no se activa mediante el setup de usuario.
 
 ## Procedencia oficial de la compilación
 
-Desde Preview 11, GitHub Actions compila y prueba el código del tag exacto y
+Desde Preview 12, GitHub Actions compila y prueba el código del tag exacto y
 compara el SHA256 de todo el paquete con el fijado en ese repositorio. Publica el
 artefacto inmutable de la misma ejecución, sin sustituirlo por una compilación
 local. Una diferencia impide publicar.
@@ -72,7 +72,7 @@ y de la solicitud del Marketplace:
 gh attestation verify omarchy-automations-0.1.0-dev-linux-amd64.tar.gz \
   --repo PuroDelphi/omarchy-automations \
   --signer-workflow PuroDelphi/omarchy-automations/.github/workflows/release.yml \
-  --source-ref refs/tags/v0.1.0-preview.11 \
+  --source-ref refs/tags/v0.1.0-preview.12 \
   --source-digest REVIEWED_COMMIT_SHA \
   --deny-self-hosted-runners
 ```

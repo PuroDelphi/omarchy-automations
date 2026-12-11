@@ -12,9 +12,9 @@ produce different bytes and must not be waived.
 ```bash
 make build
 python3 scripts/package-release.py
-python3 scripts/sync-release-pin.py --write --tag v0.1.0-preview.11
+python3 scripts/sync-release-pin.py --write --tag v0.1.0-preview.12
 python3 scripts/package-release.py
-python3 scripts/sync-release-pin.py --check --tag v0.1.0-preview.11
+python3 scripts/sync-release-pin.py --check --tag v0.1.0-preview.12
 ```
 
 Commit and open a PR. CI rebuilds all binaries and the complete archive, then

@@ -53,7 +53,7 @@ optional installation and is not activated by user setup.
 
 ## Official build provenance
 
-Starting with Preview 11, GitHub Actions builds and tests the exact tagged source
+Starting with Preview 12, GitHub Actions builds and tests the exact tagged source
 and compares the entire rebuilt archive with the digest pinned in that checkout.
 Publication consumes that same run's immutable artifact, without rebuilding or
 substituting a workstation package. A mismatch prevents publication.
@@ -70,7 +70,7 @@ release and in the Marketplace request:
 gh attestation verify omarchy-automations-0.1.0-dev-linux-amd64.tar.gz \
   --repo PuroDelphi/omarchy-automations \
   --signer-workflow PuroDelphi/omarchy-automations/.github/workflows/release.yml \
-  --source-ref refs/tags/v0.1.0-preview.11 \
+  --source-ref refs/tags/v0.1.0-preview.12 \
   --source-digest REVIEWED_COMMIT_SHA \
   --deny-self-hosted-runners
 ```

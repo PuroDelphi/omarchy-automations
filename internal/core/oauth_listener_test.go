@@ -135,3 +135,49 @@ func TestGoogleConsentListenerDeadlineClosesIncompleteRequest(t *testing.T) {
 		t.Fatal("incomplete connection was not closed")
 	}
 }
+
+// Force cancellation before Serve can register its listener with http.Server.
+func TestGoogleConsentCancellationBeforeServe(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	exited := make(chan struct{})
+	session, err := startGoogleConsent(ctx, "client", "secret", []string{"https://www.googleapis.com/auth/calendar.events"}, func(server *http.Server, listener net.Listener) error {
+		close(entered)
+		defer close(exited)
+		<-release
+		return server.Serve(listener)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		close(release)
+		select {
+		case <-exited:
+		case <-time.After(3 * time.Second):
+			t.Error("delayed Serve did not exit")
+		}
+	}()
+	select {
+	case <-entered:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Serve was not scheduled")
+	}
+	cancel()
+	select {
+	case result := <-session.done:
+		if result.err != errOAuthCancelled || result.code != "" {
+			t.Fatal("unsafe cancellation result")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("cancellation waited for Serve startup")
+	}
+	endpoint, _ := url.Parse(session.authorization.redirect)
+	conn, err := net.DialTimeout("tcp", endpoint.Host, 100*time.Millisecond)
+	if err == nil {
+		conn.Close()
+		t.Fatal("completion reported before the unregistered listener closed")
+	}
+}
