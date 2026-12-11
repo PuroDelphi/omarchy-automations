@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = 'PuroDelphi/omarchy-automations'
 TAG = 'v0.1.0-preview.11'
 ARCHIVE = 'omarchy-automations-0.1.0-dev-linux-amd64.tar.gz'
-PINNED_ARCHIVE_SHA256 = '085e84bda7156cabadb5bbd06a1107a62bad9d3ca4a8ca4a1c90e76283ab0174'
+PINNED_ARCHIVE_SHA256 = '97307e997e6feb0cd3ee1ed5e886dc8e8226f669431260f8f1e6478c7cd33fcd'
 MAX_ARCHIVE = 80 * 1024 * 1024
 MAX_EXPANDED = 256 * 1024 * 1024
 
