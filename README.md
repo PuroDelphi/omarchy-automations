@@ -48,6 +48,10 @@ Preview 9 also requires the checkout-pinned archive SHA256 for offline `--archiv
 installs and updates, including staging. Copy the release matching your trusted
 checkout; an adjacent checksum cannot authorize a different archive.
 
+Preview 11 publishes the package directly from a checked GitHub Actions build,
+with a source-commit build record and signed provenance. See
+[package verification](docs/en/packages.md#official-build-provenance).
+
 ## Install — no Go compiler needed
 
 **Linux amd64 · Omarchy Quattro · Python 3.** The prebuilt preview includes the
@@ -60,7 +64,7 @@ python3 ~/.config/omarchy/plugins/quatrro.automations/scripts/setup.py
 ```
 
 The first command clones the plugin without enabling it. The second downloads
-**Preview 10**, verifies the archive against the SHA256 pinned in this checkout
+**Preview 11**, verifies the archive against the SHA256 pinned in this checkout
 and checks each packaged file, then installs the engine and
 CLI, then enables the service and widget. Click the connections icon in the bar.
 The download comes from this repository's [GitHub Releases](https://github.com/PuroDelphi/omarchy-automations/releases).

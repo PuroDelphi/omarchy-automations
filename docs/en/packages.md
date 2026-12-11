@@ -51,6 +51,41 @@ For unpublished source builds, use the installer in your reviewed source checkou
 as described in [development](development.md). The broker remains a separate
 optional installation and is not activated by user setup.
 
+## Official build provenance
+
+Starting with Preview 11, GitHub Actions builds and tests the exact tagged source
+and compares the entire rebuilt archive with the digest pinned in that checkout.
+Publication consumes that same run's immutable artifact, without rebuilding or
+substituting a workstation package. A mismatch prevents publication.
+
+Each release includes `build-record.json` (commit, tag, run, toolchain and hashes)
+and `.tar.gz.sigstore.json`. The GitHub/Sigstore provenance attestation binds the
+archive's digest to the source commit and Release workflow. The record is useful
+for inspection; verify the signature instead of trusting that JSON alone.
+
+With GitHub CLI, verify the downloaded archive using the exact SHA shown on the
+release and in the Marketplace request:
+
+```bash
+gh attestation verify omarchy-automations-0.1.0-dev-linux-amd64.tar.gz \
+  --repo PuroDelphi/omarchy-automations \
+  --signer-workflow PuroDelphi/omarchy-automations/.github/workflows/release.yml \
+  --source-ref refs/tags/v0.1.0-preview.11 \
+  --source-digest REVIEWED_COMMIT_SHA \
+  --deny-self-hosted-runners
+```
+
+Replace `REVIEWED_COMMIT_SHA` with the full reviewed commit. GitHub CLI checks the
+signature and expected build identity; different bytes or a different source
+commit fail verification. For a saved attestation bundle, add
+`--bundle omarchy-automations-0.1.0-dev-linux-amd64.tar.gz.sigstore.json`.
+See [GitHub's verification documentation](https://cli.github.com/manual/gh_attestation_verify).
+
+The normal installer still checks the trusted checkout pin; it does not invoke
+GitHub CLI or silently fetch a new trust anchor. Provenance authenticates the
+recorded build origin, not the safety of arbitrary source code or a compromised
+publisher account.
+
 ## What is verified
 
 `test-release-package.py` builds two byte-identical archives, validates hashes and

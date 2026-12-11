@@ -2,6 +2,10 @@
 
 [English](../en/release-notes.md) · [Documentación](README.md)
 
+Preview 11 añade procedencia oficial: CI compara el paquete compilado con el hash
+del repositorio; el workflow del tag publica esos mismos bytes con una atestación
+GitHub/Sigstore y un registro. Consulta [verificación del paquete](packages.md#procedencia-oficial-de-la-compilación).
+
 Preview 10 usa `Commons.Color.accent` en las dos referencias del widget para evitar
 la colisión de tipos de Qt 6.12 detectada por el verificador del Marketplace.
 Conserva la autenticación sin conexión de Preview 9 y el aislamiento de Preview 8.
