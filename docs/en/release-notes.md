@@ -2,6 +2,10 @@
 
 [Español](../es/release-notes.md) · [Documentation](README.md)
 
+Preview 11 adds official build provenance: CI compares the rebuilt archive with
+the checkout pin; the tag workflow publishes those same bytes with a signed
+GitHub/Sigstore attestation and build record. See [package verification](packages.md#official-build-provenance).
+
 Preview 10 qualifies the widget's two accent references as `Commons.Color.accent`
 to avoid the Qt 6.12 type collision flagged by the Marketplace's updated checker.
 It retains Preview 9's offline authentication fix and Preview 8's editor isolation.

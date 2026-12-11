@@ -53,6 +53,40 @@ cambios no publicados usa el instalador del código fuente revisado, como explic
 [desarrollo](development.md). El broker conserva su instalación opcional separada
 y no se activa mediante el setup de usuario.
 
+## Procedencia oficial de la compilación
+
+Desde Preview 11, GitHub Actions compila y prueba el código del tag exacto y
+compara el SHA256 de todo el paquete con el fijado en ese repositorio. Publica el
+artefacto inmutable de la misma ejecución, sin sustituirlo por una compilación
+local. Una diferencia impide publicar.
+
+Cada release incluye `build-record.json` (commit, tag, ejecución, herramientas y
+hashes) y `.tar.gz.sigstore.json`. La atestación GitHub/Sigstore vincula el hash del
+paquete con el commit y el workflow Release. El registro JSON sirve para
+inspección; comprueba la firma en lugar de confiar solo en ese archivo.
+
+Con GitHub CLI, verifica el paquete descargado usando el SHA exacto de la release
+y de la solicitud del Marketplace:
+
+```bash
+gh attestation verify omarchy-automations-0.1.0-dev-linux-amd64.tar.gz \
+  --repo PuroDelphi/omarchy-automations \
+  --signer-workflow PuroDelphi/omarchy-automations/.github/workflows/release.yml \
+  --source-ref refs/tags/v0.1.0-preview.11 \
+  --source-digest REVIEWED_COMMIT_SHA \
+  --deny-self-hosted-runners
+```
+
+Sustituye `REVIEWED_COMMIT_SHA` por el commit completo revisado. La comprobación
+rechaza bytes distintos o un commit de origen diferente. Para una firma guardada,
+añade `--bundle omarchy-automations-0.1.0-dev-linux-amd64.tar.gz.sigstore.json`.
+Consulta la [documentación de verificación](https://cli.github.com/manual/gh_attestation_verify).
+
+El instalador sigue exigiendo el hash del repositorio de confianza; no ejecuta
+GitHub CLI ni descarga otra fuente de confianza silenciosamente. La procedencia
+certifica el origen registrado de la compilación, no la seguridad de cualquier
+código ni de una cuenta del publicador comprometida.
+
 ## Qué se comprueba
 
 `test-release-package.py` genera dos archivos idénticos, verifica hashes y ejecuta

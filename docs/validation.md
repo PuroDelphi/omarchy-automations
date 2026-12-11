@@ -2041,3 +2041,24 @@ The runtime binaries, offline authentication boundary and compatibility contract
 are unchanged. Publish the source/QML/docs as a new archive with a new checkout
 pin and tag after exact-commit CI, and repeat public HTTPS/offline staging checks.
 Preview 9 remains intact; Preview 10 becomes the Marketplace review candidate.
+
+## 2026-12-11 — Preview 11: source-to-package provenance
+
+Marketplace finding: the previous CI proved archive determinism but did not
+compare that rebuilt archive with the published checkout pin. The reviewer
+confirmed the offline and Qt fixes, then requested official build evidence.
+
+CI now builds the complete artifact and invokes the existing release-pin checker
+against the committed digest. An immutable Actions artifact retains those bytes.
+The tag-triggered Release workflow reuses the same CI workflow, downloads its
+artifact by ID, checks the same run/commit/tag record and pin, and attests the
+archive plus build record. Publication verifies the signed repository, workflow,
+source ref and full commit, refuses a moved tag or existing release, uploads a
+draft, downloads and compares its assets, verifies provenance again, then publishes.
+
+Required release evidence: successful exact-commit CI and tag Release run,
+matching public archive/checksum/checkout pin, signed provenance verified against
+the reviewed SHA, failure for altered bytes or the wrong expected SHA, and
+HTTPS/offline install/update/uninstall in a temporary HOME without host activation.
+The release notes and Marketplace reply carry the actual run/attestation links.
+No production engine, editor or installer trust boundary is changed by this work.

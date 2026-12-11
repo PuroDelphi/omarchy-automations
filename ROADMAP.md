@@ -2140,3 +2140,18 @@ The two remaining bare Color.accent references are now qualified in Widget.qml,
 matching the rest of the plugin. Validate native widget behavior and the current
 Marketplace checker, then publish Preview 10 with a fresh pin/tag and update the
 same request. The offline pin and editor containment remain unchanged.
+
+## 2026-12-11 — Preview 11: official build provenance
+
+The Marketplace confirmed the offline authentication and Qt fixes at Preview 10,
+but requested an official link between released bytes and the reviewed commit.
+The CI workflow now rebuilds the complete package and compares its SHA256 with
+the committed checkout pin. Tag publication reuses that verified build artifact,
+records the source/toolchain, signs provenance and verifies downloaded release
+bytes before publication. Build/test permissions remain read-only; signing and
+release writes are confined to the tag publisher. Earlier runtime/UI boundaries
+and deferred stable-release checks remain unchanged.
+
+Next: pass PR and exact-main CI, push a fresh Preview 11 tag, verify the official
+Release run and downloaded artifact attestation against the full source SHA,
+exercise staging, and resubmit Marketplace #12619 with the build evidence.

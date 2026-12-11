@@ -17,9 +17,9 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = 'PuroDelphi/omarchy-automations'
-TAG = 'v0.1.0-preview.10'
+TAG = 'v0.1.0-preview.11'
 ARCHIVE = 'omarchy-automations-0.1.0-dev-linux-amd64.tar.gz'
-PINNED_ARCHIVE_SHA256 = 'c907b107aa59abc837accffe3d86e5c92f6997ccc468a3f6200186e132afd146'
+PINNED_ARCHIVE_SHA256 = '97307e997e6feb0cd3ee1ed5e886dc8e8226f669431260f8f1e6478c7cd33fcd'
 MAX_ARCHIVE = 80 * 1024 * 1024
 MAX_EXPANDED = 256 * 1024 * 1024
 

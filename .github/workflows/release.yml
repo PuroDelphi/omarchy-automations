@@ -1,0 +1,83 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'PuroDelphi/omarchy-automations' && startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          path: dist
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Verify the same-run build and the reviewed checkout pin
+        run: python3 scripts/release-record.py --verify
+      - name: Attest the compiled package and its build record
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/omarchy-automations-0.1.0-dev-linux-amd64.tar.gz
+            dist/build-record.json
+          create-storage-record: false
+      - name: Verify provenance and publish the exact attested bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+          ATTESTATION_URL: ${{ steps.attest.outputs.attestation-url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=omarchy-automations-0.1.0-dev-linux-amd64.tar.gz
+          signer="$GITHUB_REPOSITORY/.github/workflows/release.yml"
+          gh attestation verify "dist/$archive" --repo "$GITHUB_REPOSITORY" --signer-workflow "$signer" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
+          cp "$BUNDLE_PATH" "dist/$archive.sigstore.json"
+          git ls-remote origin "refs/tags/$GITHUB_REF_NAME" "refs/tags/$GITHUB_REF_NAME^{}" > "$RUNNER_TEMP/release-tag.txt"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          record = json.loads(Path('dist/build-record.json').read_text())
+          refs = dict(line.split()[::-1] for line in (Path(os.environ['RUNNER_TEMP']) / 'release-tag.txt').read_text().splitlines())
+          ref = os.environ['GITHUB_REF']
+          if refs.get(ref + '^{}', refs.get(ref)) != os.environ['GITHUB_SHA']:
+              raise SystemExit('Remote tag moved away from the attested commit')
+          notes = Path('.github/RELEASE_NOTES.md').read_text()
+          notes += f"\n\nCommit: `{record['commit']}`\n\nArchive SHA256: `{record['archive']['sha256']}`\n\n"
+          notes += f"[Official build and publication]({record['run_url']}) · [Signed provenance]({os.environ['ATTESTATION_URL']})\n"
+          Path('dist/release-notes.md').write_text(notes)
+          PY
+          gh release create "$GITHUB_REF_NAME" "dist/$archive" "dist/$archive.sha256" "dist/$archive.sigstore.json" dist/build-record.json --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --draft --title "Omarchy Automations $GITHUB_REF_NAME" --notes-file dist/release-notes.md
+          downloaded="$RUNNER_TEMP/published-release"
+          mkdir "$downloaded"
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir "$downloaded"
+          for name in "$archive" "$archive.sha256" "$archive.sigstore.json" build-record.json; do
+            cmp "dist/$name" "$downloaded/$name"
+          done
+          gh attestation verify "$downloaded/$archive" --repo "$GITHUB_REPOSITORY" --signer-workflow "$signer" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false

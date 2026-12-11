@@ -4,6 +4,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    outputs:
+      artifact_id:
+        description: The immutable archive built and checked by this run
+        value: ${{ jobs.portable.outputs.artifact_id }}
 permissions:
   contents: read
 concurrency:
@@ -14,6 +19,13 @@ jobs:
     name: Engine, installer and documentation (Linux amd64)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      artifact_id: ${{ steps.package_upload.outputs.artifact-id }}
+    env:
+      GOTOOLCHAIN: local
+      GOAMD64: v1
+      CGO_ENABLED: '1'
+      GOFLAGS: -mod=readonly
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -50,3 +62,24 @@ jobs:
         run: python3 scripts/test-clipboard-integration.py
       - name: Installed AI skill examples without effects
         run: python3 scripts/test-skill-runtime.py
+
+      - name: Build the complete release archive
+        id: package
+        run: python3 scripts/package-release.py
+      - name: Compare rebuilt bytes with the reviewed checkout pin
+        run: python3 scripts/sync-release-pin.py --check
+      - name: Record the source commit, toolchain and package digest
+        run: python3 scripts/release-record.py
+      - name: Retain the exact build output
+        id: package_upload
+        if: always() && steps.package.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtime-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            dist/*.tar.gz
+            dist/*.tar.gz.sha256
+            dist/build-record.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
