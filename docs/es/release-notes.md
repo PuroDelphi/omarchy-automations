@@ -2,9 +2,12 @@
 
 [English](../en/release-notes.md) · [Documentación](README.md)
 
-Preview 11 añade procedencia oficial: CI compara el paquete compilado con el hash
+Preview 12 añade procedencia oficial: CI compara el paquete compilado con el hash
 del repositorio; el workflow del tag publica esos mismos bytes con una atestación
 GitHub/Sigstore y un registro. Consulta [verificación del paquete](packages.md#procedencia-oficial-de-la-compilación).
+
+Preview 12 también cierra el puerto local OAuth antes de notificar una cancelación
+inmediata, incluso si el servidor HTTP aún no había empezado a atender.
 
 Preview 10 usa `Commons.Color.accent` en las dos referencias del widget para evitar
 la colisión de tipos de Qt 6.12 detectada por el verificador del Marketplace.

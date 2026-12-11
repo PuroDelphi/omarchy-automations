@@ -2062,3 +2062,20 @@ the reviewed SHA, failure for altered bytes or the wrong expected SHA, and
 HTTPS/offline install/update/uninstall in a temporary HOME without host activation.
 The release notes and Marketplace reply carry the actual run/attestation links.
 No production engine, editor or installer trust boundary is changed by this work.
+
+## 2026-12-11 — Preview 12: immediate OAuth cancellation
+
+The Preview 11 tag workflow stopped before publication when the existing
+TestGoogleConsentListenerCancellation observed an open loopback port after done.
+The shutdown goroutine can run before http.Server.Serve registers its listener;
+Shutdown then returns without closing the separately owned TCP listener.
+Explicitly close that listener before publishing completion. The cancellation
+regression delays Serve with a channel to exercise startup ordering, without
+sleep-based retries or weakening the closed-port assertion. This involves only
+local fixture callbacks; real Google OAuth acceptance remains deferred.
+
+The controlled regression fails on the original cleanup order and passes after
+explicit listener closure. The final release must pass the same complete archive/pin gate and attested
+publication flow. Its official run and independent signature/staging evidence
+are linked in the release notes and Marketplace reply. The failed Preview 11
+workflow published no assets; its tag remains unchanged.
